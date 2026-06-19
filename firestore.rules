@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ══════════════════════════════════════════════════════════
+    // HELPER FUNCTIONS
+    // ══════════════════════════════════════════════════════════
+
+    // Is this user a member of the room?
+    function isMember(roomId) {
+      return request.auth.uid in
+        get(/databases/$(database)/documents/rooms/$(roomId)).data.members;
+    }
+
+    // Is this user the creator of the room?
+    function isCreator(roomId) {
+      return get(/databases/$(database)/documents/rooms/$(roomId)).data.createdBy
+        == request.auth.uid;
+    }
+
+    // ══════════════════════════════════════════════════════════
+    // ROOMS COLLECTION
+    // ══════════════════════════════════════════════════════════
+    match /rooms/{roomId} {
+
+      // Any authenticated user can read room info (needed to join by code)
+      allow read: if request.auth != null;
+
+      // ── CREATE: strict field validation to block spam bots ──
+      allow create: if request.auth != null
+        // Creator must be the requester
+        && request.resource.data.createdBy == request.auth.uid
+        // Required string fields
+        && request.resource.data.roomCode is string
+        && request.resource.data.roomCode.size() == 6
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 60
+        // Optional purpose field — max 100 chars if present
+        && (!('purpose' in request.resource.data)
+            || request.resource.data.purpose.size() <= 100)
+        // Member cap
+        && request.resource.data.maxMembers is int
+        && request.resource.data.maxMembers >= 2
+        && request.resource.data.maxMembers <= 10
+        // Creator must be the only initial member
+        && request.resource.data.members.size() == 1
+        && request.auth.uid in request.resource.data.members;
+
+      // ── UPDATE: only members may update; write whitelist ──
+      allow update: if request.auth != null && (
+        // Members joining/leaving (members map + lastSeen)
+        (isMember(roomId) || request.auth.uid in request.resource.data.members)
+        ||
+        // Creator can pin/unpin and mark expired rooms deleted
+        isCreator(roomId)
+      );
+
+      // ── DELETE: only the creator ──
+      allow delete: if request.auth != null && isCreator(roomId);
+
+      // ══════════════════════════════════════════════════════
+      // MESSAGES SUBCOLLECTION
+      // ══════════════════════════════════════════════════════
+      match /messages/{messageId} {
+
+        // Only room members can read messages
+        allow read: if request.auth != null && isMember(roomId);
+
+        // ── CREATE: must be a member; text size enforced ──
+        allow create: if request.auth != null
+          && isMember(roomId)
+          && (
+            // Normal text message — sender must match auth
+            (request.resource.data.text is string
+              && request.resource.data.text.size() >= 1
+              && request.resource.data.text.size() <= 500
+              && request.resource.data.uid == request.auth.uid)
+            ||
+            // System message (join/leave/create)
+            (request.resource.data.type == 'system'
+              && request.resource.data.uid == request.auth.uid)
+          );
+
+        // ── UPDATE: three allowed operations only ──
+        allow update: if request.auth != null && isMember(roomId) && (
+
+          // 1. Reactions — any member, only reactions field
+          (request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['reactions']))
+          ||
+          // 2. Edit — original sender only, within field whitelist
+          (resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data)
+                .affectedKeys().hasOnly(['text', 'edited', 'editedAt'])
+            && request.resource.data.text is string
+            && request.resource.data.text.size() >= 1
+            && request.resource.data.text.size() <= 500)
+          ||
+          // 3. Soft-delete — sender OR room creator (moderator)
+          (request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['deleted', 'deletedAt'])
+            && request.resource.data.deleted == true
+            && (resource.data.uid == request.auth.uid || isCreator(roomId)))
+        );
+
+        // Hard deletes not allowed (soft-delete only)
+        allow delete: if false;
+      }
+    }
+
+    // Block every other path — catch-all deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

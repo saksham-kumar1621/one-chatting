@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="description"
+    content="One Chatting — Private room-based real-time chat. Create a room, share the code, start talking." />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>One Chatting — Private Rooms</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+
+<body>
+
+  <div id="app">
+
+    <!-- ████ LOADING SCREEN ████ -->
+    <div id="loading-screen">
+      <div class="loader-ring"></div>
+      <p class="loader-text">Connecting<span class="loader-dots"></span></p>
+    </div>
+
+    <!-- ████ LOBBY SCREEN ████ -->
+    <div id="screen-lobby" class="screen">
+      <div class="lobby-scroll">
+        <div class="lobby-inner">
+
+          <!-- Branding -->
+          <div class="lobby-brand">
+            <div class="brand-orb">💬</div>
+            <h1 class="brand-name">One Chatting</h1>
+            <p class="brand-tagline">Private rooms · Real-time · No sign-up</p>
+          </div>
+
+          <!-- ── DISPLAY NAME ── -->
+          <div class="name-section">
+            <div class="name-section-head">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              Your display name
+            </div>
+            <div class="name-input-wrap">
+              <input type="text" id="display-name-input" class="name-input" maxlength="20" autocomplete="off"
+                spellcheck="false" placeholder="e.g. Alex, CosmicFox…" />
+              <span id="name-char-count" class="name-counter">0/20</span>
+            </div>
+            <p id="name-error" class="name-error" role="alert" aria-live="polite"></p>
+          </div>
+
+          <!-- Cards row (side-by-side on desktop) -->
+          <div class="lobby-cards-row">
+
+            <!-- ── CREATE ROOM ── -->
+            <div class="lobby-card card-create">
+              <div class="card-eyebrow">
+                <span class="card-pill pill-new">New</span>
+                Create a Room
+              </div>
+
+              <div class="form-group">
+                <label for="room-name-input">Room name <span class="opt-tag">optional</span></label>
+                <input type="text" id="room-name-input" placeholder="e.g. Weekend Plans, Study Group…" maxlength="40"
+                  autocomplete="off" />
+              </div>
+
+              <div class="form-group">
+                <label for="room-purpose-input">Room purpose <span class="opt-tag">optional</span></label>
+                <input type="text" id="room-purpose-input" placeholder="e.g. Interview prep, Study session…"
+                  maxlength="60" autocomplete="off" />
+              </div>
+
+              <div class="form-group">
+                <label>Max members <span class="opt-tag">2 – 10</span></label>
+                <div class="stepper-row">
+                  <button type="button" id="stepper-minus" class="stepper-btn" aria-label="Decrease">
+                    <svg width="14" height="2" viewBox="0 0 14 2">
+                      <line x1="1" y1="1" x2="13" y2="1" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" />
+                    </svg>
+                  </button>
+                  <span id="stepper-value" class="stepper-val">10</span>
+                  <button type="button" id="stepper-plus" class="stepper-btn" aria-label="Increase">
+                    <svg width="14" height="14" viewBox="0 0 14 14">
+                      <line x1="7" y1="1" x2="7" y2="13" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" />
+                      <line x1="1" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <button id="create-room-btn" class="btn btn-primary btn-full">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Create Room
+              </button>
+            </div>
+
+            <!-- Divider (hidden on desktop — cards are side-by-side) -->
+            <div class="lobby-divider"><span>OR</span></div>
+
+            <!-- ── JOIN ROOM ── -->
+            <div class="lobby-card card-join" id="card-join">
+              <div class="card-eyebrow">
+                <span class="card-pill pill-join">Join</span>
+                Enter a Room
+              </div>
+
+              <div class="form-group">
+                <label>Room code</label>
+                <div class="code-grid" id="code-grid" role="group" aria-label="Room code input">
+                  <input class="code-cell" type="text" maxlength="1" inputmode="text" autocomplete="off"
+                    spellcheck="false" aria-label="Code digit 1" />
+                  <input class="code-cell" type="text" maxlength="1" inputmode="text" autocomplete="off"
+                    spellcheck="false" aria-label="Code digit 2" />
+                  <input class="code-cell" type="text" maxlength="1" inputmode="text" autocomplete="off"
+                    spellcheck="false" aria-label="Code digit 3" />
+                  <input class="code-cell" type="text" maxlength="1" inputmode="text" autocomplete="off"
+                    spellcheck="false" aria-label="Code digit 4" />
+                  <input class="code-cell" type="text" maxlength="1" inputmode="text" autocomplete="off"
+                    spellcheck="false" aria-label="Code digit 5" />
+                  <input class="code-cell" type="text" maxlength="1" inputmode="text" autocomplete="off"
+                    spellcheck="false" aria-label="Code digit 6" />
+                </div>
+              </div>
+
+              <button id="join-room-btn" class="btn btn-secondary btn-full">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+                Join Room
+              </button>
+            </div>
+
+          </div><!-- /.lobby-cards-row -->
+
+        </div><!-- /.lobby-inner -->
+      </div><!-- /.lobby-scroll -->
+    </div><!-- /#screen-lobby -->
+
+    <!-- ████ CHAT SCREEN ████ -->
+    <div id="screen-chat" class="screen">
+
+      <!-- ── DESKTOP SIDEBAR ── (hidden on mobile) -->
+      <aside id="chat-sidebar">
+        <!-- App branding -->
+        <div class="sb-brand">
+          <div class="sb-orb">💬</div>
+          <span class="sb-app-name">One Chatting</span>
+        </div>
+
+        <!-- Room info -->
+        <div class="sb-room-info">
+          <div class="sb-room-name" id="sb-room-name">Room</div>
+          <div id="sb-purpose-slot" class="sb-purpose"></div>
+          <button id="sb-copy-btn" class="sb-code-chip" title="Copy invite link">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="sb-room-code">XXXXXX</span>
+            · Copy link
+          </button>
+          <div id="sb-expiry-slot" class="sb-expiry"></div>
+        </div>
+
+        <!-- Members -->
+        <div class="sb-section-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          Members <span id="sb-member-count" class="sb-count">0/10</span>
+          <div class="sb-live"><span class="status-dot"></span></div>
+        </div>
+        <ul id="sb-members-list" class="sb-members-list"></ul>
+
+        <!-- Footer actions -->
+        <div class="sb-footer">
+          <div class="sb-footer-tools">
+            <button id="qr-btn" class="sb-tool-btn" title="Show QR invite code">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+                <rect x="14" y="14" width="3" height="3" />
+              </svg>
+              QR Invite
+            </button>
+            <button id="export-btn" class="sb-tool-btn" title="Export chat as .txt">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Export .txt
+            </button>
+            <button id="export-pdf-btn" class="sb-tool-btn" title="Export chat as PDF">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <polyline points="10 9 9 9 8 9" />
+              </svg>
+              Export PDF
+            </button>
+            <button id="share-card-btn" class="sb-tool-btn" title="Save room as shareable image">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              Share Card
+            </button>
+            <button id="search-btn-sb" class="sb-tool-btn" title="Search messages (Ctrl+K)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Search
+            </button>
+            <button id="shortcuts-btn" class="sb-tool-btn" title="Keyboard shortcuts (Ctrl+/)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+              </svg>
+              Shortcuts
+            </button>
+          </div>
+          <button id="sb-leave-btn" class="sb-leave-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            Leave Room
+          </button>
+        </div>
+      </aside>
+
+      <!-- ── MAIN CHAT AREA ── -->
+      <div id="chat-main">
+
+        <!-- Mobile header (hidden on desktop since sidebar takes over) -->
+        <header id="chat-header">
+          <!-- Room Avatar -->
+          <div id="room-avatar" class="room-avatar" aria-hidden="true">R</div>
+
+          <!-- Room info (tap opens panel) -->
+          <div class="header-room-info">
+            <div class="header-room-name" id="header-room-name">Room</div>
+            <div class="header-sub-line">
+              <span class="status-dot-sm"></span>
+              <span id="header-member-sub">Live</span>
+              <span class="header-sub-dot">·</span>
+              <span id="header-expiry-slot"></span>
+            </div>
+          </div>
+
+          <!-- Right actions: just Search + More -->
+          <div class="header-right">
+            <button id="search-btn-mobile" class="hdr-icon-btn" aria-label="Search" title="Search (Ctrl+K)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </button>
+            <button id="more-btn-mobile" class="hdr-icon-btn hdr-more-btn" aria-label="More options" title="More">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5" cy="12" r="1.2" />
+                <circle cx="12" cy="12" r="1.2" />
+                <circle cx="19" cy="12" r="1.2" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Hidden elements for JS compatibility (mute, members) -->
+        <div style="display:none" aria-hidden="true">
+          <button id="mute-btn" class="mute-btn"></button>
+          <button id="members-btn"><span id="member-count">0/10</span></button>
+        </div>
+
+        <!-- Slide-down Room Info Panel (mobile only) -->
+        <div id="room-info-panel" class="room-info-panel" aria-hidden="true">
+          <div class="rip-header">
+            <div class="rip-name" id="rip-name">Room</div>
+            <div class="rip-purpose" id="rip-purpose"></div>
+            <div class="rip-meta">
+              <button id="copy-link-btn" class="rip-code-chip" title="Copy invite link">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span id="room-code-display">XXXXXX</span>
+              </button>
+              <span id="rip-expiry-slot"></span>
+            </div>
+          </div>
+          <div class="rip-actions">
+            <button class="rip-action-btn" id="rip-qr">
+              <span class="rip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                  <rect x="14" y="14" width="3" height="3" />
+                </svg></span>
+              <span>QR Invite</span>
+            </button>
+            <button class="rip-action-btn" id="rip-search">
+              <span class="rip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg></span>
+              <span>Search</span>
+            </button>
+            <button class="rip-action-btn" id="rip-pdf">
+              <span class="rip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg></span>
+              <span>Export PDF</span>
+            </button>
+            <button class="rip-action-btn" id="rip-share">
+              <span class="rip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                </svg></span>
+              <span>Share Card</span>
+            </button>
+            <button class="rip-action-btn" id="rip-txt">
+              <span class="rip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg></span>
+              <span>Export .txt</span>
+            </button>
+            <button class="rip-action-btn rip-action-danger" id="rip-leave">
+              <span class="rip-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <line x1="19" y1="12" x2="5" y2="12" />
+                  <polyline points="12 19 5 12 12 5" />
+                </svg></span>
+              <span>Leave</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Members Panel (mobile slide-down only) -->
+        <div id="members-panel" class="members-panel" aria-hidden="true">
+          <div class="members-panel-head">
+            <span>Members in this room</span>
+            <button id="close-members-btn" class="close-chip" aria-label="Close">✕</button>
+          </div>
+          <ul id="members-list" class="members-list"></ul>
+        </div>
+
+        <!-- Pin Banner -->
+        <div id="pin-banner" class="pin-banner" style="display:none" role="complementary" aria-label="Pinned message">
+          <div class="pin-banner-icon">📌</div>
+          <div class="pin-banner-body">
+            <div class="pin-banner-label">Pinned Message</div>
+            <div class="pin-banner-text" id="pin-banner-text"></div>
+          </div>
+          <button id="pin-unpin-btn" class="pin-close-btn" aria-label="Unpin message" style="display:none">✕</button>
+        </div>
+
+        <!-- Desktop Chat Top Bar (visible desktop only, sidebar present) -->
+        <div id="desktop-chat-bar" class="desktop-chat-bar">
+          <div class="dcb-left">
+            <div class="dcb-name" id="dcb-room-name">Room</div>
+            <div class="dcb-purpose" id="dcb-purpose"></div>
+          </div>
+          <div class="dcb-actions">
+            <button class="dcb-btn" id="dcb-search" title="Search (Ctrl+K)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </button>
+            <button class="dcb-btn" id="dcb-pdf" title="Export PDF">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+            </button>
+            <button class="dcb-btn" id="dcb-share" title="Share room card">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+            </button>
+            <div class="dcb-divider"></div>
+            <div class="dcb-live"><span class="status-dot-sm"></span><span>Live</span></div>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="chat-container" role="log" aria-live="polite" aria-label="Messages"></div>
+
+        <!-- Scroll FAB -->
+        <button id="scroll-btn" class="scroll-fab" aria-label="Scroll to latest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" transform="rotate(180,12,12)" />
+          </svg>
+          <span id="unread-badge" class="unread-badge" style="display:none"></span>
+        </button>
+
+        <!-- Typing Indicator -->
+        <div id="typing-bar" class="typing-bar" aria-live="polite"></div>
+
+        <!-- Reply Bar (shown when replying to a message) -->
+        <div id="reply-bar" class="reply-bar" style="display:none" aria-label="Replying to message">
+          <div class="reply-bar-accent"></div>
+          <div class="reply-bar-content">
+            <div class="reply-bar-name" id="reply-bar-name"></div>
+            <div class="reply-bar-text" id="reply-bar-text"></div>
+          </div>
+          <button id="reply-cancel-btn" class="reply-cancel" aria-label="Cancel reply">✕</button>
+        </div>
+
+        <!-- Mention autocomplete popup (in footer flow, not overlapping messages) -->
+        <div id="mention-popup" class="mention-popup" role="listbox" aria-label="Mention a member"></div>
+
+        <!-- Input Area -->
+        <div id="input-area">
+          <!-- Search Bar -->
+          <div id="search-bar" class="search-bar" style="display:none" aria-label="Search messages">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" id="search-input" class="search-input" placeholder="Search messages…" autocomplete="off"
+              spellcheck="false" aria-label="Type to search" />
+            <span id="search-count" class="search-count"></span>
+            <button id="search-close-btn" class="search-close-btn" aria-label="Close search">✕</button>
+          </div>
+          <form id="message-form" autocomplete="off">
+            <textarea id="message-input" placeholder="Message room…" maxlength="500" rows="1" spellcheck="true"
+              aria-label="Type a message"></textarea>
+            <button type="submit" id="send-btn" aria-label="Send message" title="Send">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            </button>
+          </form>
+          <div class="input-footer">
+            <span class="input-hint">Shift+Enter for newline</span>
+            <span id="char-count" class="char-count">0/500</span>
+          </div>
+        </div>
+
+      </div><!-- /#chat-main -->
+
+    </div><!-- /#screen-chat -->
+
+    <!-- Toasts -->
+    <div id="error-toast" class="toast toast-error" role="alert" aria-live="assertive"></div>
+    <div id="success-toast" class="toast toast-success" role="status" aria-live="polite"></div>
+
+    <!-- QR Modal -->
+    <div id="qr-modal" class="qr-modal-backdrop" style="display:none" role="dialog" aria-modal="true"
+      aria-label="QR invite code">
+      <div class="qr-modal-box">
+        <div class="qr-modal-header">
+          <span class="qr-modal-title">Scan to Join</span>
+          <button id="qr-close" class="qr-close-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="qr-img-wrap">
+          <img id="qr-img" src="" alt="QR code" width="200" height="200" />
+        </div>
+        <div class="qr-code-label" id="qr-code-label"></div>
+        <p class="qr-hint">Point any camera at this code to open the room instantly</p>
+        <button id="qr-copy-btn" class="btn btn-primary" style="width:100%;margin-top:4px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          Copy invite link
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /#app -->
+
+  <!-- ── Mobile Bottom Sheet (More Options) ── -->
+  <div id="mobile-sheet-backdrop" class="mobile-sheet-backdrop" style="display:none" aria-hidden="true"></div>
+  <div id="mobile-sheet" class="mobile-sheet" style="display:none" role="dialog" aria-modal="true"
+    aria-label="More options">
+    <div class="mobile-sheet-handle"></div>
+    <div class="mobile-sheet-title">More Options</div>
+
+    <button class="mobile-sheet-item" id="ms-qr">
+      <span class="ms-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" />
+          <rect x="14" y="3" width="7" height="7" />
+          <rect x="3" y="14" width="7" height="7" />
+          <rect x="14" y="14" width="3" height="3" />
+        </svg>
+      </span>
+      <span class="ms-label">QR Invite</span>
+      <span class="ms-desc">Scan to join this room</span>
+    </button>
+
+    <button class="mobile-sheet-item" id="ms-export-txt">
+      <span class="ms-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+      </span>
+      <span class="ms-label">Export Chat (.txt)</span>
+      <span class="ms-desc">Download plain text transcript</span>
+    </button>
+
+    <button class="mobile-sheet-item" id="ms-export-pdf">
+      <span class="ms-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+      </span>
+      <span class="ms-label">Export PDF</span>
+      <span class="ms-desc">Styled printable PDF</span>
+    </button>
+
+    <button class="mobile-sheet-item" id="ms-share-card">
+      <span class="ms-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+        </svg>
+      </span>
+      <span class="ms-label">Share Room Card</span>
+      <span class="ms-desc">Save as shareable image</span>
+    </button>
+
+    <button class="mobile-sheet-item" id="ms-search">
+      <span class="ms-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </span>
+      <span class="ms-label">Search Messages</span>
+      <span class="ms-desc">Filter by keyword</span>
+    </button>
+
+    <button class="mobile-sheet-item" id="ms-shortcuts">
+      <span class="ms-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="2" />
+          <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+        </svg>
+      </span>
+      <span class="ms-label">Keyboard Shortcuts</span>
+      <span class="ms-desc">All app shortcuts</span>
+    </button>
+
+    <button class="mobile-sheet-item mobile-sheet-item--danger" id="ms-leave">
+      <span class="ms-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+      </span>
+      <span class="ms-label">Leave Room</span>
+      <span class="ms-desc">Exit this chat room</span>
+    </button>
+  </div>
+
+
+  <!-- ── Keyboard Shortcuts Modal ── -->
+  <div id="shortcuts-modal" class="shortcuts-backdrop" style="display:none" role="dialog" aria-modal="true"
+    aria-label="Keyboard shortcuts">
+    <div class="shortcuts-box">
+      <div class="shortcuts-header">
+        <div class="shortcuts-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2" />
+            <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+          </svg>
+          Keyboard Shortcuts
+        </div>
+        <button id="shortcuts-close" class="shortcuts-close" aria-label="Close">✕</button>
+      </div>
+      <div class="shortcuts-body">
+        <div class="sc-group">
+          <div class="sc-group-title">Messaging</div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>Enter</kbd></div><span>Send message</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>Shift</kbd><kbd>Enter</kbd></div><span>New line in message</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>@</kbd></div><span>Mention a room member</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>Esc</kbd></div><span>Cancel reply / close panels</span>
+          </div>
+        </div>
+        <div class="sc-group">
+          <div class="sc-group-title">Formatting</div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>**text**</kbd></div><span>Bold</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>_text_</kbd></div><span>Italic</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>`code`</kbd></div><span>Inline code</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>```lang</kbd></div><span>Fenced code block (+ Enter)</span>
+          </div>
+        </div>
+        <div class="sc-group">
+          <div class="sc-group-title">Navigation</div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>Ctrl</kbd><kbd>/</kbd></div><span>Show this shortcuts panel</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>Ctrl</kbd><kbd>K</kbd></div><span>Focus search bar</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>R</kbd></div><span>Reply to focused message</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>Esc</kbd></div><span>Close active modal / panel</span>
+          </div>
+        </div>
+        <div class="sc-group">
+          <div class="sc-group-title">Actions</div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>Long press</kbd></div><span>Message action bar (mobile)</span>
+          </div>
+          <div class="sc-row">
+            <div class="sc-keys"><kbd>Swipe →</kbd></div><span>Swipe to reply (mobile)</span>
+          </div>
+        </div>
+      </div>
+      <div class="shortcuts-footer">Press <kbd>Ctrl</kbd><kbd>/</kbd> anytime to open this panel</div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+
+</html>

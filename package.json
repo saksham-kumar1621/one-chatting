@@ -1,0 +1,36 @@
+{
+  "name": "one-chatting",
+  "version": "1.0.0",
+  "description": "Anonymous, private chat rooms that self-destruct in 24 hours. No sign-up, no data stored. Built with vanilla JS and Firebase.",
+  "main": "app.js",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "echo \"No tests configured yet\" && exit 0"
+  },
+  "keywords": [
+    "chat",
+    "anonymous",
+    "private",
+    "ephemeral",
+    "real-time",
+    "firebase",
+    "vanilla-js",
+    "no-signup",
+    "temporary-chat",
+    "disposable-chat"
+  ],
+  "author": "One Chatting",
+  "license": "MIT",
+  "type": "commonjs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/one-chatting.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR_USERNAME/one-chatting/issues"
+  },
+  "homepage": "https://onechatting.io",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
